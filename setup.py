@@ -1,0 +1,38 @@
+from setuptools import setup, find_packages
+
+setup(
+    name="storywriter",
+    version="1.0.0",
+    author="Lautaro",
+    description="Shakespeare-style text generation with fine-tuned Mistral 7B and LoRA",
+    long_description=open("README.md").read(),
+    long_description_content_type="text/markdown",
+    license="MIT",
+    package_dir={"": "src"},
+    packages=find_packages(where="src"),
+    python_requires=">=3.10",
+    install_requires=[
+        "torch>=2.1.0",
+        "transformers>=4.40.0",
+        "datasets>=2.18.0",
+        "accelerate>=0.27.0",
+        "peft>=0.10.0",
+        "trl>=0.8.6",
+        "bitsandbytes>=0.43.0",
+        "huggingface-hub>=0.22.0",
+        "safetensors>=0.4.2",
+        "numpy>=1.26.0",
+        "pandas>=2.1.0",
+        "scikit-learn>=1.4.0",
+        "matplotlib>=3.8.0",
+        "seaborn>=0.13.0",
+        "PyYAML>=6.0.1",
+        "tqdm>=4.66.0",
+    ],
+    classifiers=[
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: MIT License",
+        "Topic :: Scientific/Engineering :: Artificial Intelligence",
+        "Topic :: Text Processing :: Linguistic",
+    ],
+)

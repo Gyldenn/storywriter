@@ -1,0 +1,125 @@
+# ════════════════════════════════════════════════════════════════════════════════
+# StoryWriter — Central Configuration
+# ════════════════════════════════════════════════════════════════════════════════
+# Edit this file to adapt the project to your local or cloud environment.
+# All notebooks and scripts import settings from here via src/storywriter/utils/config.py
+
+# ─── Paths ────────────────────────────────────────────────────────────────────
+paths:
+  # Root of the project (leave as "." if running from project root)
+  project_root: "."
+
+  # Data directories
+  data:
+    raw: "data/raw"
+    generator_train: "data/processed/generator_train"
+    classifier_train: "data/processed/classifier_train"
+    benchmark: "data/benchmark"
+
+  # Model weights (not tracked by git — download separately)
+  models:
+    base_model: "outputs/models/mistral-7b-instruct-v0.3"
+    lora_adapter: "outputs/models/mistral-lora-adapter"
+    classifier: "outputs/models/roberta-classifier"
+
+  # Outputs
+  outputs:
+    figures: "outputs/figures"
+    reports: "outputs/reports"
+
+# ─── Generator (Mistral 7B + LoRA) ───────────────────────────────────────────
+generator:
+  base_model_id: "mistralai/Mistral-7B-Instruct-v0.3"
+
+  # LoRA fine-tuning hyperparameters
+  lora:
+    r: 32
+    lora_alpha: 32
+    lora_dropout: 0.05
+    target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+      - gate_proj
+      - up_proj
+      - down_proj
+    task_type: "CAUSAL_LM"
+
+  # Training hyperparameters
+  training:
+    num_epochs: 2
+    per_device_train_batch_size: 1
+    gradient_accumulation_steps: 8
+    learning_rate: 2.0e-5
+    lr_scheduler_type: "cosine"
+    warmup_ratio: 0.03
+    max_seq_length: 1024
+    load_in_4bit: true
+    seed: 42
+
+  # Inference hyperparameters
+  inference:
+    max_new_tokens: 700
+    temperature: 0.9
+    top_p: 0.9
+    repetition_penalty: 1.1
+    do_sample: true
+
+# ─── Classifier (RoBERTa) ─────────────────────────────────────────────────────
+classifier:
+  base_model_id: "roberta-base"
+  num_labels: 2
+  label_map:
+    0: "non-shakespeare"
+    1: "shakespeare"
+
+  training:
+    num_epochs: 4
+    per_device_train_batch_size: 8
+    learning_rate: 2.0e-5
+    weight_decay: 0.01
+    evaluation_strategy: "epoch"
+    save_strategy: "epoch"
+    load_best_model_at_end: true
+    seed: 42
+
+  inference:
+    max_length: 512
+    threshold: 0.5
+
+# ─── Data Preprocessing ───────────────────────────────────────────────────────
+preprocessing:
+  # Chunk size for splitting long Shakespeare texts into training samples
+  chunk_size: 512
+  chunk_overlap: 64
+
+  # Train/validation split ratio
+  train_split: 0.8
+  val_split: 0.2
+
+  seed: 42
+
+# ─── Prompts ──────────────────────────────────────────────────────────────────
+prompts:
+  basic: >
+    Write a single paragraph in Shakespeare's style about the following concept:
+
+  professional: >
+    You are a scholar of Elizabethan literature. Write a passage in the authentic
+    style of William Shakespeare. Use archaic pronouns (thee, thou, thy, thine),
+    iambic rhythms, rich metaphors, and early modern English vocabulary.
+    The passage should explore the following concept:
+
+# ─── Benchmark ────────────────────────────────────────────────────────────────
+benchmark:
+  n_samples_per_condition: 20
+  conditions:
+    - mistral_base
+    - mistral_base_prompt_pro
+    - mistral_finetune
+    - mistral_finetune_prompt_pro
+  control_sets:
+    - control_positive       # Authentic Shakespeare
+    - control_negative_coarse  # Other classic literature
+    - control_negative_fine    # Similar-era non-Shakespeare
