@@ -117,7 +117,7 @@ storywriter/
 ## Installation
 
 ```bash
-git clone https://github.com/your-username/storywriter.git
+git clone https://github.com/Gyldenn/storywriter.git
 cd storywriter
 
 python -m venv venv
